@@ -1,0 +1,92 @@
+<h2>Auto PLI Funnel MVP Directions</h2>
+<p class="subtitle">Portfolio-first for BD managers, with drill-down into partner quality, pacing, and routing logic</p>
+
+<div class="cards">
+  <div class="card" data-choice="portfolio-triage" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Option A: Portfolio Triage Dashboard</div>
+        <div class="mockup-body">
+          <div class="label">Vertical health</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px;">
+            <div class="placeholder">Budget at risk</div>
+            <div class="placeholder">Lead quality risk</div>
+            <div class="placeholder">Partners off target</div>
+            <div class="placeholder">Funnel coverage</div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="mock-sidebar" style="width:34%;">Partner list<br><br>Partner A<br>Partner B<br>Partner C</div>
+            <div class="mock-content">
+              Selected partner summary<br><br>
+              Quality attainment<br>
+              Budget pacing<br>
+              Top failing route / segment
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Portfolio Triage</h3>
+      <p>Best for spotting which partners need attention now. Starts with portfolio-level alerts and lets the BD manager drill into a single partner.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="goal-workbench" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Option B: Partner Goal Workbench</div>
+        <div class="mockup-body">
+          <div style="display:flex;gap:10px;">
+            <div class="mock-sidebar" style="width:28%;">Partners ranked by goal risk<br><br>Partner A<br>Partner B<br>Partner C</div>
+            <div class="mock-content">
+              <div class="label">Partner goal card</div>
+              Spend pace vs target<br>
+              Lead quality vs required bar<br>
+              Conversion performance<br><br>
+              <div class="label">Why this is happening</div>
+              Eligible volume too low<br>
+              Quality threshold too strict<br>
+              Funnel mix skewed
+            </div>
+          </div>
+          <div style="margin-top:10px;" class="placeholder">What-if panel: loosen threshold / reallocate routing / adjust pacing</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Goal Workbench</h3>
+      <p>Centers on each partner's business outcome first, then explains how funnel routing and model decisions help or hurt that outcome. Includes lightweight simulation.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="routing-lab" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Option C: Funnel Routing Lab</div>
+        <div class="mockup-body">
+          <div class="label">Decision pipeline</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;">
+            <div class="placeholder">Incoming lead</div>
+            <div class="placeholder">Eligibility</div>
+            <div class="placeholder">Model choice</div>
+            <div class="placeholder">Partner result</div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="mock-content" style="width:58%;">Rule and fallback inspector<br><br>Which partners were eligible?<br>Why was one chosen?<br>What fallback fired?</div>
+            <div class="mock-sidebar" style="width:42%;">Observed outcomes<br><br>Spend utilization<br>Quality attainment<br>Conversion trend</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Routing Lab</h3>
+      <p>Best for validating model/rules interaction in detail. Great for product and DS conversations, but less natural as a BD manager's daily home screen.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Recommendation</h3>
+  <p>I recommend <strong>Option B: Goal Workbench</strong> for the MVP. It matches your framing that partners and their goals matter most, while funnels and PLIs are just levers underneath. It still leaves room for a shallow portfolio overview and a lightweight what-if panel.</p>
+</div>

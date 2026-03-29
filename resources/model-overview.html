@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auto PLI - Model Overview</title>
+  <style>
+    :root {
+      --bg: #eef2f1;
+      --panel: rgba(255, 255, 255, 0.78);
+      --panel-strong: #ffffff;
+      --panel-border: rgba(15, 23, 42, 0.12);
+      --text: #16202a;
+      --muted: #586675;
+      --muted-strong: #324150;
+      --line: rgba(39, 60, 79, 0.2);
+      --shadow: 0 24px 60px rgba(17, 24, 39, 0.1);
+      --business: #1f7a59;
+      --business-soft: #e8f4ef;
+      --model: #1f5f8b;
+      --model-soft: #e8f0f7;
+      --consumer: #a46418;
+      --consumer-soft: #f8eedf;
+      --accent: #143a52;
+      --font-display: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background:
+        radial-gradient(circle at top left, rgba(31, 122, 89, 0.1), transparent 24rem),
+        radial-gradient(circle at top right, rgba(31, 95, 139, 0.12), transparent 28rem),
+        linear-gradient(180deg, #f6f8f7 0%, var(--bg) 100%);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+      gap: 1.25rem;
+      align-items: stretch;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-panel,
+    .summary-panel {
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-panel {
+      padding: 1.65rem 1.75rem;
+    }
+
+    .eyebrow,
+    .panel-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0 0 0.7rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before,
+    .panel-label::before {
+      content: "";
+      width: 1.1rem;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.55;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .doc-sub {
+      margin: 0.85rem 0 1.2rem;
+      max-width: 60ch;
+      color: var(--muted-strong);
+      font-size: 1rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 58, 82, 0.12);
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--accent);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .meta-chip::before {
+      content: "";
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .summary-panel {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .summary-card {
+      border-radius: 18px;
+      padding: 1rem;
+      border: 1px solid transparent;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.98rem;
+      line-height: 1.25;
+    }
+
+    .summary-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted-strong);
+    }
+
+    .summary-card--business {
+      background: var(--business-soft);
+      border-color: rgba(31, 122, 89, 0.16);
+    }
+
+    .summary-card--model {
+      background: var(--model-soft);
+      border-color: rgba(31, 95, 139, 0.16);
+    }
+
+    .summary-card--consumer {
+      background: var(--consumer-soft);
+      border-color: rgba(164, 100, 24, 0.16);
+    }
+
+    .summary-card--business h2 { color: var(--business); }
+    .summary-card--model h2 { color: var(--model); }
+    .summary-card--consumer h2 { color: var(--consumer); }
+
+    .diagram-shell {
+      position: relative;
+      border-radius: 28px;
+      padding: 1.15rem;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: var(--shadow);
+    }
+
+    .diagram-root {
+      position: relative;
+      overflow: visible;
+      border-radius: 22px;
+      min-height: 720px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(247, 249, 250, 0.96)),
+        var(--panel-strong);
+      border: 1px solid var(--panel-border);
+    }
+
+    .arrow-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .arrow-layer path {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .arrow-layer .solid {
+      stroke: rgba(20, 58, 82, 0.8);
+    }
+
+    .arrow-layer .dashed {
+      stroke: rgba(20, 58, 82, 0.52);
+      stroke-dasharray: 7 8;
+    }
+
+    .arrow-layer marker path {
+      fill: rgba(20, 58, 82, 0.85);
+      stroke: none;
+    }
+
+    .arrow-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      fill: rgba(20, 58, 82, 0.72);
+      font-family: var(--font-body);
+    }
+
+    .lanes {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .swimlane {
+      display: grid;
+      grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+      padding: 1rem;
+      border-radius: 20px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.86);
+      min-height: 200px;
+    }
+
+    .lane-intro {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.15rem;
+      gap: 1rem;
+    }
+
+    .lane-badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: 0.42rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: #fff;
+      border: 1px solid currentColor;
+    }
+
+    .lane-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .lane-copy {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted-strong);
+      max-width: 24ch;
+    }
+
+    .lane-note {
+      margin: auto 0 0;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .swimlane--business {
+      background: linear-gradient(180deg, rgba(232, 244, 239, 0.88), rgba(255, 255, 255, 0.92));
+    }
+
+    .swimlane--model {
+      background: linear-gradient(180deg, rgba(232, 240, 247, 0.92), rgba(255, 255, 255, 0.96));
+    }
+
+    .swimlane--consumer {
+      background: linear-gradient(180deg, rgba(248, 238, 223, 0.92), rgba(255, 255, 255, 0.96));
+    }
+
+    .swimlane--business .lane-badge,
+    .swimlane--business .lane-title { color: var(--business); }
+
+    .swimlane--model .lane-badge,
+    .swimlane--model .lane-title { color: var(--model); }
+
+    .swimlane--consumer .lane-badge,
+    .swimlane--consumer .lane-title { color: var(--consumer); }
+
+    .lane-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .business-row,
+    .consumer-flow {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .consumer-flow {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+    }
+
+    .model-grid {
+      display: grid;
+      gap: 1rem;
+      align-items: center;
+      grid-template-columns: minmax(160px, 1fr) minmax(0, 1.55fr) minmax(160px, 1fr);
+    }
+
+    .model-column {
+      display: flex;
+      justify-content: center;
+    }
+
+    .model-pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      align-items: stretch;
+      position: relative;
+    }
+
+    .model-pipeline::before,
+    .model-pipeline::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 0.9rem;
+      height: 2px;
+      background: rgba(31, 95, 139, 0.38);
+      transform: translateY(-50%);
+    }
+
+    .model-pipeline::before { left: calc(33.333% - 0.45rem); }
+    .model-pipeline::after { left: calc(66.666% - 0.45rem); }
+
+    .node {
+      font: inherit;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      border: 1px solid;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
+    }
+
+    .node:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .node .eyebrow-mini {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .node strong {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .node small {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: inherit;
+      opacity: 0.9;
+    }
+
+    .node--section {
+      border-radius: 18px;
+      padding: 1rem 1.05rem;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .node--pipeline {
+      border-radius: 16px;
+      padding: 0.95rem 0.95rem 1rem;
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .node--io {
+      border-radius: 18px;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.95);
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 128px;
+    }
+
+    .node--business {
+      color: var(--business);
+      border-color: rgba(31, 122, 89, 0.24);
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .node--model-pill,
+    .node--small {
+      color: var(--model);
+      border-color: rgba(31, 95, 139, 0.22);
+    }
+
+    .node--consumer {
+      color: var(--consumer);
+      border-color: rgba(164, 100, 24, 0.22);
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1rem;
+      align-items: center;
+      margin-top: 1rem;
+      padding: 0.15rem 0.15rem 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend-line {
+      width: 2.2rem;
+      height: 0;
+      border-top: 2px solid rgba(20, 58, 82, 0.78);
+    }
+
+    .legend-line--dashed {
+      border-top-style: dashed;
+      border-top-color: rgba(20, 58, 82, 0.5);
+    }
+
+    .footer-note {
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      max-width: 72ch;
+    }
+
+    .modal-root[hidden] {
+      display: none !important;
+    }
+
+    .modal-root {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      cursor: pointer;
+    }
+
+    .modal-dialog {
+      position: relative;
+      width: min(100%, 520px);
+      max-height: min(85vh, 620px);
+      overflow: auto;
+      padding: 1.3rem 1.4rem;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-dialog h2 {
+      margin: 0 0 0.6rem;
+      color: #111827;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+
+    .modal-dialog p {
+      margin: 0 0 0.7rem;
+      color: #475569;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    .modal-dialog p:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      margin-bottom: 0.4rem;
+      color: #64748b;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 2rem;
+      height: 2rem;
+      border: none;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: #334155;
+      cursor: pointer;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .swimlane {
+        grid-template-columns: 1fr;
+      }
+
+      .lane-copy {
+        max-width: 60ch;
+      }
+
+      .business-row,
+      .model-grid,
+      .consumer-flow {
+        grid-template-columns: 1fr;
+      }
+
+      .model-column {
+        justify-content: stretch;
+      }
+
+      .model-pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .model-pipeline::before,
+      .model-pipeline::after {
+        display: none;
+      }
+
+      .diagram-root {
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding-inline: 0.75rem;
+      }
+
+      .hero-panel,
+      .summary-panel,
+      .diagram-shell {
+        border-radius: 20px;
+      }
+
+      .hero-panel,
+      .summary-panel {
+        padding-inline: 1rem;
+      }
+
+      .swimlane {
+        padding: 0.85rem;
+      }
+
+      .lanes {
+        padding: 0.75rem;
+      }
+    }
+
+    @media print {
+      html,
+      body {
+        background: #fff;
+      }
+
+      .hero-panel,
+      .summary-panel,
+      .diagram-shell,
+      .diagram-root {
+        box-shadow: none;
+        backdrop-filter: none;
+      }
+
+      .modal-root {
+        display: none !important;
+      }
+
+      .node {
+        cursor: default;
+      }
+
+      .node:hover {
+        transform: none;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <section class="hero-panel">
+        <p class="eyebrow">Auto PLI</p>
+        <h1 class="doc-title">Model overview</h1>
+        <p class="doc-sub">
+          A cleaner view of the operating loop: business users define the constraints, the shared model chooses within those constraints, and consumer behavior generates the signals that update pacing and performance.
+        </p>
+        <div class="hero-meta" aria-label="Overview cues">
+          <span class="meta-chip">Business sets budgets and guardrails</span>
+          <span class="meta-chip">Model turns result context into partner choice</span>
+          <span class="meta-chip">Consumer actions close the feedback loop</span>
+        </div>
+      </section>
+
+      <aside class="summary-panel" aria-label="Reading guide">
+        <p class="panel-label">Reading Guide</p>
+        <section class="summary-card summary-card--business">
+          <h2>1. Business layer</h2>
+          <p>Defines limits, then monitors whether pacing and partner exposure stay on plan.</p>
+        </section>
+        <section class="summary-card summary-card--model">
+          <h2>2. Model layer</h2>
+          <p>Combines result context, eligibility rules, and budget state to return a partner decision.</p>
+        </section>
+        <section class="summary-card summary-card--consumer">
+          <h2>3. Consumer layer</h2>
+          <p>Moves through the flow, sees the chosen partner outcome, and produces performance signals.</p>
+        </section>
+      </aside>
+    </header>
+
+    <section class="diagram-shell">
+      <div id="diagram-root" class="diagram-root" aria-label="Auto PLI model overview diagram">
+        <svg class="arrow-layer" id="arrow-layer" aria-hidden="true">
+          <defs>
+            <marker id="arrow-head-solid" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 z" />
+            </marker>
+            <marker id="arrow-head-dash" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 z" />
+            </marker>
+          </defs>
+          <g id="arrow-paths"></g>
+          <g id="arrow-labels"></g>
+        </svg>
+
+        <div class="lanes">
+          <section class="swimlane swimlane--business">
+            <div class="lane-intro">
+              <div>
+                <span class="lane-badge">Business</span>
+                <h2 class="lane-title">Sets the commercial frame</h2>
+                <p class="lane-copy">
+                  Operators control budget limits and use performance views to decide whether automation is behaving as intended.
+                </p>
+              </div>
+              <p class="lane-note">This layer is about constraints, pacing confidence, and operator trust.</p>
+            </div>
+
+            <div class="lane-body">
+              <div class="business-row">
+                <button type="button" class="node node--section node--business" id="node-budgets" data-modal="budgets" aria-haspopup="dialog">
+                  <span class="eyebrow-mini">Input</span>
+                  <strong>Monthly budgets</strong>
+                  <small>Operators define partner budgets and business limits that the model must respect.</small>
+                </button>
+
+                <button type="button" class="node node--section node--business" id="node-tracks" data-modal="tracks" aria-haspopup="dialog">
+                  <span class="eyebrow-mini">Oversight</span>
+                  <strong>Performance tracking</strong>
+                  <small>Users monitor partner positions, pacing, exposure, and whether the allowed set still looks right.</small>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="swimlane swimlane--model">
+            <div class="lane-intro">
+              <div>
+                <span class="lane-badge">Model</span>
+                <h2 class="lane-title">Transforms context into a decision</h2>
+                <p class="lane-copy">
+                  The central layer resolves the visitor context, applies rules, and balances value against pacing before returning a renderable partner choice.
+                </p>
+              </div>
+              <p class="lane-note">This is the main decision surface. Inputs and outputs stay explicit so the logic remains explainable.</p>
+            </div>
+
+            <div class="lane-body">
+              <div class="model-grid">
+                <div class="model-column">
+                  <button type="button" class="node node--io node--model-pill" id="node-input-result" data-modal="input-result" aria-haspopup="dialog">
+                    <span class="eyebrow-mini">Model input</span>
+                    <strong>Result context</strong>
+                    <small>The serving layer resolves the visitor's result or step context so the model knows which PLI path applies.</small>
+                  </button>
+                </div>
+
+                <div class="model-pipeline">
+                  <button type="button" class="node node--pipeline node--small" id="node-audience-result" data-modal="audience-result" aria-haspopup="dialog">
+                    <span class="eyebrow-mini">Step 1</span>
+                    <strong>Resolve audience by result</strong>
+                    <small>Anchor the decision to the result-linked audience and supporting context.</small>
+                  </button>
+
+                  <button type="button" class="node node--pipeline node--small" id="node-pli-rules" data-modal="pli-rules" aria-haspopup="dialog">
+                    <span class="eyebrow-mini">Step 2</span>
+                    <strong>Apply PLI and rules</strong>
+                    <small>Restrict the feasible set with eligibility, positions, exclusions, and caps.</small>
+                  </button>
+
+                  <button type="button" class="node node--pipeline node--small" id="node-budget-calc" data-modal="budget-calc" aria-haspopup="dialog">
+                    <span class="eyebrow-mini">Step 3</span>
+                    <strong>Calculate pacing-aware choice</strong>
+                    <small>Blend value and budget state to produce the current partner decision.</small>
+                  </button>
+                </div>
+
+                <div class="model-column">
+                  <button type="button" class="node node--io node--model-pill" id="node-output-partner" data-modal="output-partner" aria-haspopup="dialog">
+                    <span class="eyebrow-mini">Model output</span>
+                    <strong>Partner decision</strong>
+                    <small>The response is a bounded partner outcome the surface can render and observe.</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="swimlane swimlane--consumer">
+            <div class="lane-intro">
+              <div>
+                <span class="lane-badge">Consumer</span>
+                <h2 class="lane-title">Generates the outcome signal</h2>
+                <p class="lane-copy">
+                  The visitor progresses through the experience, sees the chosen result, and their actions create the measurement loop.
+                </p>
+              </div>
+              <p class="lane-note">This is the visible experience plus the feedback signal used to assess model behavior over time.</p>
+            </div>
+
+            <div class="lane-body">
+              <div class="consumer-flow">
+                <button type="button" class="node node--section node--consumer" id="node-funnel" data-modal="funnel" aria-haspopup="dialog">
+                  <span class="eyebrow-mini">Action</span>
+                  <strong>Completes funnel</strong>
+                  <small>The completion event establishes the result context used to resolve the Auto PLI path.</small>
+                </button>
+
+                <button type="button" class="node node--section node--consumer" id="node-partner-result" data-modal="partner-result" aria-haspopup="dialog">
+                  <span class="eyebrow-mini">Experience</span>
+                  <strong>Sees partner result</strong>
+                  <small>The surface renders the chosen partner outcome for that context, with fallbacks where needed.</small>
+                </button>
+
+                <button type="button" class="node node--section node--consumer" id="node-clicks" data-modal="clicks" aria-haspopup="dialog">
+                  <span class="eyebrow-mini">Signal</span>
+                  <strong>Clicks out</strong>
+                  <small>Click and downstream outcome signals feed evaluation, pacing updates, and future refreshes.</small>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="legend" aria-label="Diagram legend">
+        <span class="legend-item"><span class="legend-line"></span> visitor or decision flow</span>
+        <span class="legend-item"><span class="legend-line legend-line--dashed"></span> data passed across layers</span>
+      </div>
+
+      <p class="footer-note">
+        The page is meant as an internal explainer, not a production system map. Detail text aligns to the committed Auto PLI context docs rather than live runtime configuration.
+      </p>
+    </section>
+  </div>
+
+  <div class="modal-root" id="modal-root" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop" tabindex="-1"></div>
+    <div class="modal-dialog" role="document">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      <span class="modal-tag" id="modal-tag"></span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MODALS = {
+        budgets: {
+          tag: "Business user",
+          title: "Inputs monthly budgets",
+          body: [
+            "Operators define partner budgets (often monthly) and related business limits in systems of record (for example Salesforce). Those targets feed pacing: spend through the month, respect caps, and compare plan versus actual.",
+            "Budget state is a first-class input to the model alongside eligibility. Automation is meant to reduce manual pacing work while keeping limits reliable.",
+          ],
+        },
+        tracks: {
+          tag: "Business user",
+          title: "Tracks performance",
+          body: [
+            "Business users monitor whether automation is delivering: partner positions and exposure, budget pacing versus plan, EPV outcomes, and guardrails such as fixed positions or min and max behavior.",
+            "Trust and adoption depend on observability. The model outputs a consumable decision, but operators still need enough signal to verify behavior and escalate when the allowed set or pacing is wrong.",
+          ],
+        },
+        "audience-result": {
+          tag: "Model",
+          title: "Audience = Result",
+          body: [
+            "In funnel and marketplace contexts especially, result-linked context is the anchor. The step or result the visitor reached ties directly to which Automation PLI and audience bucket apply.",
+            "Broader attributes such as region, device, segment, or campaign layer on when business rules require them. Audience resolution should stay explicit enough that operators can verify which traffic is grouped together.",
+          ],
+        },
+        "pli-rules": {
+          tag: "Model",
+          title: "Audience PLI + rules",
+          body: [
+            "The active PLI and variant narrow the result context. Rules include eligibility, position constraints, exclusions, caps, and fixed-position percentages.",
+            "Optimization is always best among the feasible set. Hidden or excluded partners are not treated like normal candidates.",
+          ],
+        },
+        "budget-calc": {
+          tag: "Model",
+          title: "Current budget calculation",
+          body: [
+            "The policy blends expected EPV with budget pacing: smoothing exposure, enforcing max hard limits and sometimes min behavior, and adjusting as actuals diverge from plan.",
+            "Lagged conversions and manual overrides can disrupt pacing. Too many hard constraints can shrink the feasible set until fallbacks matter, so each surface documents its fallback behavior.",
+          ],
+        },
+        "input-result": {
+          tag: "Model",
+          title: "Input: Result",
+          body: [
+            "Serving resolves the visitor's result context, for example by matching step winner and PLI identity, so the model can score and choose among eligible partners for that Automation PLI.",
+            "If context is incomplete or the model is unavailable, consumers should follow the integration's defined fallback instead of assuming a default rank.",
+          ],
+        },
+        "output-partner": {
+          tag: "Model",
+          title: "Output: Partner",
+          body: [
+            "The model returns a partner-facing decision the surface can render: sorted order, top partner, constrained weights, or placement consistent with fixed-slot configuration, plus metadata where needed for observability or fallback.",
+            "The exact shape depends on the surface, but the decision is always bounded by the same eligibility and budget rules.",
+          ],
+        },
+        funnel: {
+          tag: "Consumer",
+          title: "Completes funnel",
+          body: [
+            "The visitor finishes the funnel flow. That completion establishes the result context used to resolve the Automation PLI and match the model input.",
+            "Some measurements treat this moment as the display anchor for downstream attribution.",
+          ],
+        },
+        "partner-result": {
+          tag: "Consumer",
+          title: "Partner result",
+          body: [
+            "The visitor sees the partner outcome chosen for that context: a ranked list, a primary partner in a slot, or the marketplace presentation implied by the model decision.",
+            "What is visible must stay consistent with renderability rules. If the chosen partner cannot render, the surface applies its fallback behavior.",
+          ],
+        },
+        clicks: {
+          tag: "Consumer",
+          title: "Clicks-out",
+          body: [
+            "Engagement events such as click-out, downstream leads, or sales close the measurement loop. Impressions, clicks, and conversion signals support evaluation, pacing updates, and future model or exposure refreshes.",
+            "Definitions vary by partner and flow, and lagged conversion remains a known constraint for real-time caps and pacing.",
+          ],
+        },
+      };
+
+      const root = document.getElementById("diagram-root");
+      const svg = document.getElementById("arrow-layer");
+      const pathsG = document.getElementById("arrow-paths");
+      const labelsG = document.getElementById("arrow-labels");
+      const modalRoot = document.getElementById("modal-root");
+      const modalBackdrop = document.getElementById("modal-backdrop");
+      const modalClose = document.getElementById("modal-close");
+      const modalTag = document.getElementById("modal-tag");
+      const modalTitle = document.getElementById("modal-title");
+      const modalBody = document.getElementById("modal-body");
+
+      function elCenter(id) {
+        const node = document.getElementById(id);
+        if (!node || !root) return null;
+        const nr = node.getBoundingClientRect();
+        const rr = root.getBoundingClientRect();
+        return {
+          x: nr.left + nr.width / 2 - rr.left,
+          y: nr.top + nr.height / 2 - rr.top,
+        };
+      }
+
+      function edgePoint(id, side) {
+        const node = document.getElementById(id);
+        if (!node || !root) return null;
+        const nr = node.getBoundingClientRect();
+        const rr = root.getBoundingClientRect();
+        const pad = 6;
+
+        switch (side) {
+          case "bottom":
+            return { x: nr.left + nr.width / 2 - rr.left, y: nr.bottom - rr.top + pad };
+          case "top":
+            return { x: nr.left + nr.width / 2 - rr.left, y: nr.top - rr.top - pad };
+          case "left":
+            return { x: nr.left - rr.left - pad, y: nr.top + nr.height / 2 - rr.top };
+          case "right":
+            return { x: nr.right - rr.left + pad, y: nr.top + nr.height / 2 - rr.top };
+          default:
+            return elCenter(id);
+        }
+      }
+
+      function clearArrows() {
+        pathsG.innerHTML = "";
+        labelsG.innerHTML = "";
+      }
+
+      function addPath(d, dashed, markerEnd) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", dashed ? "dashed" : "solid");
+        if (markerEnd) {
+          path.setAttribute("marker-end", `url(#${markerEnd})`);
+        }
+        pathsG.appendChild(path);
+      }
+
+      function addLabel(x, y, text) {
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", x);
+        label.setAttribute("y", y);
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("class", "arrow-label");
+        label.textContent = text;
+        labelsG.appendChild(label);
+      }
+
+      function drawArrows() {
+        clearArrows();
+
+        if (window.innerWidth <= 960) {
+          svg.setAttribute("viewBox", `0 0 ${root.clientWidth} ${root.clientHeight}`);
+          return;
+        }
+
+        const w = root.clientWidth;
+        const h = root.clientHeight;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+        const budgetsBottom = edgePoint("node-budgets", "bottom");
+        const calcTop = edgePoint("node-budget-calc", "top");
+        if (budgetsBottom && calcTop) {
+          const midY = (budgetsBottom.y + calcTop.y) / 2;
+          addPath(
+            `M ${budgetsBottom.x} ${budgetsBottom.y} C ${budgetsBottom.x} ${midY}, ${calcTop.x} ${midY}, ${calcTop.x} ${calcTop.y}`,
+            true,
+            "arrow-head-dash"
+          );
+        }
+
+        const funnelTop = edgePoint("node-funnel", "top");
+        const inputBottom = edgePoint("node-input-result", "bottom");
+        if (funnelTop && inputBottom) {
+          const midY = (funnelTop.y + inputBottom.y) / 2;
+          addPath(
+            `M ${funnelTop.x} ${funnelTop.y} C ${funnelTop.x} ${midY}, ${inputBottom.x} ${midY}, ${inputBottom.x} ${inputBottom.y}`,
+            true,
+            "arrow-head-dash"
+          );
+          addLabel((funnelTop.x + inputBottom.x) / 2, midY - 8, "RESULT CONTEXT");
+        }
+
+        const outputBottom = edgePoint("node-output-partner", "bottom");
+        const partnerTop = edgePoint("node-partner-result", "top");
+        if (outputBottom && partnerTop) {
+          const midY = (outputBottom.y + partnerTop.y) / 2;
+          addPath(
+            `M ${outputBottom.x} ${outputBottom.y} C ${outputBottom.x} ${midY}, ${partnerTop.x} ${midY}, ${partnerTop.x} ${partnerTop.y}`,
+            true,
+            "arrow-head-dash"
+          );
+          addLabel((outputBottom.x + partnerTop.x) / 2, midY + 14, "PARTNER DECISION");
+        }
+
+        const clicksTop = edgePoint("node-clicks", "top");
+        const calcRight = edgePoint("node-budget-calc", "right");
+        if (clicksTop && calcRight) {
+          const loopX = Math.min(w - 18, Math.max(clicksTop.x, calcRight.x) + 72);
+          const loopY = Math.min(clicksTop.y - 30, calcRight.y - 10);
+          addPath(
+            `M ${clicksTop.x} ${clicksTop.y} L ${clicksTop.x} ${loopY} L ${loopX} ${loopY} L ${loopX} ${calcRight.y} L ${calcRight.x} ${calcRight.y}`,
+            true,
+            "arrow-head-dash"
+          );
+        }
+
+        const audienceBottom = edgePoint("node-audience-result", "bottom");
+        const inputTop = edgePoint("node-input-result", "top");
+        if (audienceBottom && inputTop) {
+          addPath(`M ${inputTop.x} ${inputTop.y} L ${audienceBottom.x} ${audienceBottom.y}`, false, "arrow-head-solid");
+        }
+
+        const calcBottom = edgePoint("node-budget-calc", "bottom");
+        const outputTop = edgePoint("node-output-partner", "top");
+        if (calcBottom && outputTop) {
+          addPath(`M ${calcBottom.x} ${calcBottom.y} L ${outputTop.x} ${outputTop.y}`, false, "arrow-head-solid");
+        }
+
+        const funnelRight = edgePoint("node-funnel", "right");
+        const partnerLeft = edgePoint("node-partner-result", "left");
+        if (funnelRight && partnerLeft) {
+          addPath(`M ${funnelRight.x} ${funnelRight.y} L ${partnerLeft.x} ${partnerLeft.y}`, false, "arrow-head-solid");
+        }
+
+        const partnerRight = edgePoint("node-partner-result", "right");
+        const clicksLeft = edgePoint("node-clicks", "left");
+        if (partnerRight && clicksLeft) {
+          addPath(`M ${partnerRight.x} ${partnerRight.y} L ${clicksLeft.x} ${clicksLeft.y}`, false, "arrow-head-solid");
+        }
+      }
+
+      let frame = null;
+
+      function scheduleDraw() {
+        if (frame) {
+          cancelAnimationFrame(frame);
+        }
+        frame = requestAnimationFrame(function () {
+          frame = null;
+          drawArrows();
+        });
+      }
+
+      function openModal(key) {
+        const modal = MODALS[key];
+        if (!modal) return;
+        modalTag.textContent = modal.tag;
+        modalTitle.textContent = modal.title;
+        modalBody.innerHTML = modal.body.map(function (text) {
+          return "<p>" + text + "</p>";
+        }).join("");
+        modalRoot.hidden = false;
+        modalClose.focus();
+      }
+
+      function closeModal() {
+        modalRoot.hidden = true;
+      }
+
+      document.querySelectorAll("[data-modal]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          openModal(button.getAttribute("data-modal"));
+        });
+      });
+
+      modalBackdrop.addEventListener("click", closeModal);
+      modalClose.addEventListener("click", closeModal);
+      modalRoot.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeModal();
+        }
+      });
+
+      window.addEventListener("resize", scheduleDraw);
+      window.addEventListener("load", scheduleDraw);
+      scheduleDraw();
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(scheduleDraw).observe(root);
+      }
+    })();
+  </script>
+</body>
+</html>
